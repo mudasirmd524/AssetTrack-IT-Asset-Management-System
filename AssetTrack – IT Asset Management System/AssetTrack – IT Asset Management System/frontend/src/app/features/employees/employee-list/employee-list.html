@@ -1,0 +1,113 @@
+<div class="employee-page">
+  <p-toast />
+  <p-confirmDialog />
+
+  <div class="page-header">
+    <div>
+      <h2>Employees</h2>
+      <p>Manage your organization employees</p>
+    </div>
+
+    <button class="add-button" (click)="openAddDialog()" [disabled]="statusFilter === 'inactive'">
+      <i class="pi pi-plus"></i>
+      Add Employee
+    </button>
+  </div>
+
+  <div class="table-container">
+    <div class="table-toolbar">
+      <div class="search-control">
+        <i class="pi pi-search" aria-hidden="true"></i>
+        <input
+          id="employeeSearch"
+          type="search"
+          [value]="searchTerm"
+          (input)="onSearchChange($event)"
+          placeholder="Search ID, name, email, department, or designation..."
+          aria-label="Search employees"
+        />
+      </div>
+
+      <div class="status-control">
+        <label for="employeeStatusFilter">Status</label>
+        <select
+          id="employeeStatusFilter"
+          [value]="statusFilter"
+          (change)="onStatusChange($event)"
+        >
+          <option value="active">Active</option>
+          <option value="inactive">Inactive</option>
+          <option value="all">All</option>
+        </select>
+      </div>
+    </div>
+
+    <p-table [value]="employees()" [tableStyle]="{ 'min-width': '70rem' }" stripedRows>
+      <ng-template #header>
+        <tr>
+          <th>Employee ID</th>
+          <th>Employee Name</th>
+          <th>Email</th>
+          <th>Phone</th>
+          <th>Department</th>
+          <th>Designation</th>
+          <th>Joining Date</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </ng-template>
+
+      <ng-template #body let-employee>
+        <tr>
+          <td>{{ employee.employee_id }}</td>
+          <td>{{ employee.first_name }} {{ employee.last_name }}</td>
+          <td>{{ employee.email }}</td>
+          <td>{{ employee.phone || '—' }}</td>
+          <td>{{ departmentName(employee) }}</td>
+          <td>{{ designationName(employee) }}</td>
+          <td>{{ employee.joining_date }}</td>
+          <td>
+            <span
+              [class.active-status]="employee.is_active"
+              [class.inactive-status]="!employee.is_active"
+            >
+              {{ employee.is_active ? 'Active' : 'Inactive' }}
+            </span>
+          </td>
+          <td>
+            @if (employee.is_active) {
+              <button class="action-button" title="Edit" (click)="openEditDialog(employee)">
+                <i class="pi pi-pencil"></i>
+              </button>
+              <button class="action-button" title="Deactivate" (click)="deactivateEmployee(employee)">
+                <i class="pi pi-trash"></i>
+              </button>
+            } @else {
+              <button class="action-button" title="Restore" (click)="restoreEmployee(employee)">
+                <i class="pi pi-refresh"></i>
+              </button>
+            }
+          </td>
+        </tr>
+      </ng-template>
+
+      <ng-template #emptymessage>
+        <tr>
+          <td colspan="9" class="empty-message">No employees found.</td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+
+  <app-employee-form
+    [visible]="showDialog()"
+    (visibleChange)="showDialog.set($event)"
+    [employee]="selectedEmployee()"
+    [departments]="departments()"
+    [designations]="designations()"
+    [validationErrors]="formErrors()"
+    (departmentChanged)="onDepartmentChanged($event)"
+    (fieldEdited)="clearFieldError($event)"
+    (save)="saveEmployee($event)"
+  />
+</div>

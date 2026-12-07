@@ -1,0 +1,66 @@
+<p-dialog
+  [(visible)]="visible"
+  [modal]="true"
+  header="Asset Allocation History"
+  [style]="{ width: '900px' }"
+  [breakpoints]="{ '960px': '94vw' }"
+  (onHide)="closeDialog()"
+>
+  <div class="history-content">
+    <div class="asset-summary">
+      <div class="asset-detail">
+        <span>Asset Tag</span>
+        <strong>{{ assetTag }}</strong>
+      </div>
+      <div class="asset-detail">
+        <span>Asset Name</span>
+        <strong>{{ assetName }}</strong>
+      </div>
+    </div>
+
+    @if (loading()) {
+      <div class="loading-panel">
+        <p-progressspinner strokeWidth="4" ariaLabel="Loading asset allocation history" />
+      </div>
+    } @else if (loadError()) {
+      <p-message severity="error">{{ loadError() }}</p-message>
+    } @else if (history().length === 0) {
+      <div class="empty-state">No allocation history found for this asset.</div>
+    } @else {
+      <p-table
+        [value]="history()"
+        [tableStyle]="{ 'min-width': '48rem' }"
+        stripedRows
+      >
+        <ng-template #header>
+          <tr>
+            <th>Employee ID</th>
+            <th>Employee Name</th>
+            <th>Assigned Date</th>
+            <th>Expected Return Date</th>
+            <th>Returned Date</th>
+            <th>Allocation Status</th>
+          </tr>
+        </ng-template>
+        <ng-template #body let-record>
+          <tr>
+            <td>{{ record.employee_id }}</td>
+            <td>{{ record.employee_name }}</td>
+            <td>{{ record.assigned_date }}</td>
+            <td>{{ record.expected_return_date || '—' }}</td>
+            <td>{{ record.returned_date || '—' }}</td>
+            <td>
+              <span class="allocation-status" [class.allocated-status]="record.status === 'allocated'" [class.returned-status]="record.status === 'returned'">
+                {{ record.status === 'allocated' ? 'Allocated' : 'Returned' }}
+              </span>
+            </td>
+          </tr>
+        </ng-template>
+      </p-table>
+    }
+  </div>
+
+  <ng-template #footer>
+    <p-button label="Close" severity="secondary" [outlined]="true" (onClick)="closeDialog()" />
+  </ng-template>
+</p-dialog>

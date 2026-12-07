@@ -1,0 +1,203 @@
+<section class="dashboard-page" aria-labelledby="dashboard-title">
+  <header class="page-header">
+    <div>
+      <p class="eyebrow">ASSET OVERVIEW</p>
+      <h1 id="dashboard-title">Dashboard</h1>
+      <p class="welcome-message">Welcome back, {{ welcomeName() }}</p>
+    </div>
+    <div class="updated-note">
+      <i class="pi pi-clock" aria-hidden="true"></i>
+      <span>Overview for today</span>
+    </div>
+  </header>
+
+  @if (overviewError()) {
+    <p-message class="overview-error" severity="error">{{ overviewError() }}</p-message>
+  }
+
+  <section class="metrics-grid" aria-label="Asset summary">
+    @for (metric of metrics; track metric.label) {
+      <p-card styleClass="metric-card">
+        <div class="metric-content">
+          <div class="metric-topline">
+            <span class="metric-label">{{ metric.label }}</span>
+            <span class="metric-icon" aria-hidden="true">
+              <i [class]="metric.icon"></i>
+            </span>
+          </div>
+          <div class="metric-value" aria-live="polite">
+            @if (overviewLoading()) {
+              <p-progressspinner styleClass="metric-loading" strokeWidth="5" [style]="{ width: '1.5rem', height: '1.5rem' }" [ariaLabel]="'Loading ' + metric.label" />
+            } @else if (overview(); as data) {
+              @if (!overviewError()) { {{ data[metric.valueKey] | number }} }
+            }
+          </div>
+          <div class="metric-note">{{ metricNote(metric) }}</div>
+        </div>
+      </p-card>
+    }
+  </section>
+
+  @if (organizationError()) {
+    <p-message class="organization-error" severity="error">{{ organizationError() }}</p-message>
+  }
+
+  <section class="organization-grid" aria-label="Organization summary">
+    @for (metric of organizationMetrics; track metric.label) {
+      <p-card styleClass="metric-card organization-metric-card">
+        <div class="metric-content">
+          <div class="metric-topline">
+            <span class="metric-label">{{ metric.label }}</span>
+            <span class="metric-icon" aria-hidden="true"><i [class]="metric.icon"></i></span>
+          </div>
+          <div class="metric-value" aria-live="polite">
+            @if (organizationLoading()) {
+              <p-progressspinner styleClass="organization-metric-loading" strokeWidth="5" [style]="{ width: '1.5rem', height: '1.5rem' }" [ariaLabel]="'Loading ' + metric.label" />
+            } @else if (organizationSummary(); as summary) {
+              @if (!organizationError()) { {{ summary[metric.valueKey] | number }} }
+            }
+          </div>
+          <div class="metric-note">{{ metric.note }}</div>
+        </div>
+      </p-card>
+    }
+  </section>
+
+  <section class="dashboard-panels" aria-label="Asset activity and status">
+    <p-card styleClass="panel-card activity-panel recent-assets-panel">
+      <div class="panel-heading">
+        <div>
+          <h2>Recently Added Assets</h2>
+          <p>Latest assets added to inventory</p>
+        </div>
+        @if (recentAssetsResponse(); as response) {
+          <span class="activity-count">{{ response.count }} assets</span>
+        }
+      </div>
+
+      @if (recentAssetsLoading() && !recentAssetsResponse()) {
+        <div class="recent-assets-loading" role="status" aria-live="polite">
+          <p-progressspinner styleClass="recent-assets-spinner" strokeWidth="5" [style]="{ width: '1.75rem', height: '1.75rem' }" ariaLabel="Loading recently added assets" />
+          <span>Loading assets...</span>
+        </div>
+      } @else if (recentAssetsError() && !recentAssetsResponse()) {
+        <div class="recent-assets-error" role="alert">
+          <p-message severity="error">{{ recentAssetsError() }}</p-message>
+          <p-button label="Retry" icon="pi pi-refresh" [outlined]="true" (onClick)="loadRecentAssets()" />
+        </div>
+      } @else {
+        @if (recentAssetsLoading()) {
+          <div class="recent-assets-refreshing" role="status" aria-live="polite">
+            <p-progressspinner styleClass="recent-assets-spinner" strokeWidth="5" [style]="{ width: '1rem', height: '1rem' }" ariaLabel="Loading requested asset page" />
+            <span>Loading page {{ recentAssetsRequestedPage() }}...</span>
+          </div>
+        }
+        @if (recentAssetsError()) {
+          <div class="recent-assets-page-error" role="alert">
+            <p-message severity="error">{{ recentAssetsError() }}</p-message>
+            <p-button label="Retry" icon="pi pi-refresh" [outlined]="true" (onClick)="loadRecentAssets()" />
+          </div>
+        }
+        <p-table
+          [value]="recentAssetsResponse()?.results ?? []"
+          [tableStyle]="{ 'min-width': '760px' }"
+          styleClass="activity-table"
+          aria-label="Recently added assets"
+        >
+          <ng-template pTemplate="header">
+            <tr>
+              <th scope="col">Asset ID / Tag</th>
+              <th scope="col">Asset Name</th>
+              <th scope="col">Category</th>
+              <th scope="col">Brand</th>
+              <th scope="col">Model</th>
+              <th scope="col">Purchase Date</th>
+              <th scope="col">Status</th>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="body" let-asset>
+            <tr>
+              <td>
+                <span class="asset-name">{{ asset.asset_tag }}</span>
+                <span class="asset-tag">ID {{ asset.id }}</span>
+              </td>
+              <td class="asset-name">{{ asset.name }}</td>
+              <td>{{ asset.category || '-' }}</td>
+              <td>{{ asset.brand || '-' }}</td>
+              <td>{{ asset.model || '-' }}</td>
+              <td class="date-cell">{{ asset.purchase_date ? (asset.purchase_date | date: 'mediumDate') : '-' }}</td>
+              <td><p-tag [value]="assetStatusLabel(asset)" [severity]="assetStatusSeverity(asset)" /></td>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="emptymessage">
+            <tr>
+              <td colspan="7" class="empty-message">No active assets found.</td>
+            </tr>
+          </ng-template>
+        </p-table>
+
+        <div class="recent-assets-pagination" aria-label="Recently added assets pagination">
+          <span class="recent-assets-range">
+            Showing {{ recentAssetsRangeStart() }}-{{ recentAssetsRangeEnd() }} of {{ recentAssetsResponse()?.count ?? 0 }} assets
+          </span>
+          <div class="recent-assets-page-controls">
+            <p-button label="Previous" icon="pi pi-angle-left" [text]="true"
+              [disabled]="!recentAssetsResponse()?.previous || recentAssetsLoading()"
+              (onClick)="previousRecentAssetsPage()" />
+            <span class="recent-assets-page-number">Page {{ recentAssetsPage() }}</span>
+            <p-button label="Next" icon="pi pi-angle-right" iconPos="right" [text]="true"
+              [disabled]="!recentAssetsResponse()?.next || recentAssetsLoading()"
+              (onClick)="nextRecentAssetsPage()" />
+          </div>
+        </div>
+      }
+    </p-card>
+
+    <p-card styleClass="panel-card status-panel">
+      <div class="panel-heading status-heading">
+        <div>
+          <h2>Asset Status</h2>
+          <p>Distribution by current state</p>
+        </div>
+        <span class="status-heading-icon" aria-hidden="true"><i class="pi pi-chart-pie"></i></span>
+      </div>
+
+      <div class="status-total">
+        @if (assetDistributionLoading()) {
+          <p-progressspinner styleClass="distribution-loading" strokeWidth="5" [style]="{ width: '1.5rem', height: '1.5rem' }" ariaLabel="Loading asset distribution" />
+        } @else if (assetDistribution(); as distribution) {
+          @if (!assetDistributionError()) {
+            <span class="status-total-value">{{ distribution.total_assets | number }}</span>
+          }
+        }
+        <span class="status-total-label">assets in inventory</span>
+      </div>
+
+      @if (assetDistributionError()) {
+        <p-message severity="error">{{ assetDistributionError() }}</p-message>
+      } @else if (!assetDistributionLoading()) {
+      <div class="status-list">
+        @for (status of assetStatuses(); track status.status) {
+          <div class="status-row">
+            <div class="status-row-heading">
+              <span class="status-name">
+                <span [class]="'status-dot ' + status.tone" aria-hidden="true"></span>
+                {{ status.label }}
+              </span>
+              <span class="status-count">{{ status.count }} <span>{{ status.percentage }}%</span></span>
+            </div>
+            <div class="status-track" aria-hidden="true">
+              <span [class]="'status-fill ' + status.tone" [style.width.%]="status.percentage"></span>
+            </div>
+          </div>
+        }
+      </div>
+      }
+
+      <div class="status-footnote">
+        <i class="pi pi-info-circle" aria-hidden="true"></i>
+        <span>Asset status is based on the latest inventory records.</span>
+      </div>
+    </p-card>
+  </section>
+</section>

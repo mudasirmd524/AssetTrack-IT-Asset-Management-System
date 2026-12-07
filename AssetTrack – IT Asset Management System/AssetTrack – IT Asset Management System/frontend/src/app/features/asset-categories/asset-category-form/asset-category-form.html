@@ -1,0 +1,42 @@
+<p-dialog
+  [(visible)]="visible"
+  [modal]="true"
+  [header]="category ? 'Edit Asset Category' : 'Add Asset Category'"
+  [style]="{ width: '540px' }"
+  (onHide)="closeDialog()"
+>
+  <div class="form-container">
+    <div class="form-field">
+      <label for="categoryName">Category Name</label>
+      <input pInputText id="categoryName" [(ngModel)]="name" (ngModelChange)="onFieldEdited('name')" required />
+      @if (validationErrors.name || requiredErrors.name) {
+        <p-message severity="error" size="small" variant="simple">{{ validationErrors.name || requiredErrors.name }}</p-message>
+      }
+    </div>
+    <div class="form-field">
+      <label for="categoryCode">Category Code</label>
+      <input pInputText id="categoryCode" [(ngModel)]="code" (ngModelChange)="onFieldEdited('code')" required />
+      @if (validationErrors.code || requiredErrors.code) {
+        <p-message severity="error" size="small" variant="simple">{{ validationErrors.code || requiredErrors.code }}</p-message>
+      }
+    </div>
+    <div class="form-field">
+      <label for="categoryDescription">Description</label>
+      <textarea pTextarea id="categoryDescription" [(ngModel)]="description" (ngModelChange)="onFieldEdited('description')" rows="3"></textarea>
+      @if (validationErrors.description) {
+        <p-message severity="error" size="small" variant="simple">{{ validationErrors.description }}</p-message>
+      }
+    </div>
+    <div class="form-field">
+      <label for="categoryActive">Status</label>
+      <p-select inputId="categoryActive" [options]="statusOptions" optionLabel="label" optionValue="value" [(ngModel)]="isActive" (ngModelChange)="onFieldEdited('is_active')" />
+      @if (validationErrors.is_active) {
+        <p-message severity="error" size="small" variant="simple">{{ validationErrors.is_active }}</p-message>
+      }
+    </div>
+  </div>
+  <ng-template #footer>
+    <p-button label="Cancel" severity="secondary" [outlined]="true" (onClick)="closeDialog()" />
+    <p-button label="Save Category" icon="pi pi-check" (onClick)="saveCategory()" />
+  </ng-template>
+</p-dialog>

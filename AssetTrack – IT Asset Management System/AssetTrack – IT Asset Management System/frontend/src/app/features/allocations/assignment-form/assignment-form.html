@@ -1,0 +1,87 @@
+<p-dialog
+  [(visible)]="visible"
+  [modal]="true"
+  header="Assign Asset"
+  [style]="{ width: '620px' }"
+  [breakpoints]="{ '640px': '94vw' }"
+  (onHide)="closeDialog()"
+>
+  @if (lookupsLoading()) {
+    <div class="loading-panel"><p-progressspinner strokeWidth="4" ariaLabel="Loading assets and employees" /></div>
+  } @else {
+    <div class="form-container">
+      <div class="form-field">
+        <label for="allocationAsset">Asset</label>
+        <p-select
+          inputId="allocationAsset"
+          [options]="assets()"
+          optionLabel="display_label"
+          optionValue="id"
+          [(ngModel)]="assetId"
+          (ngModelChange)="clearFieldError('asset')"
+          placeholder="Select an available asset"
+          [filter]="true"
+          filterPlaceholder="Search assets"
+          [showClear]="true"
+        />
+        @if (validationError('asset')) {
+          <p-message severity="error" size="small" variant="simple">{{ validationError('asset') }}</p-message>
+        }
+        @if (assets().length === 0) {
+          <small class="hint">There are no active assets available for assignment.</small>
+        }
+      </div>
+
+      <div class="form-field">
+        <label for="allocationEmployee">Employee</label>
+        <p-select
+          inputId="allocationEmployee"
+          [options]="employees()"
+          optionLabel="display_label"
+          optionValue="id"
+          [(ngModel)]="employeeId"
+          (ngModelChange)="clearFieldError('employee')"
+          placeholder="Select an active employee"
+          [filter]="true"
+          filterPlaceholder="Search employees"
+          [showClear]="true"
+        />
+        @if (validationError('employee')) {
+          <p-message severity="error" size="small" variant="simple">{{ validationError('employee') }}</p-message>
+        }
+        @if (employees().length === 0) {
+          <small class="hint">There are no active employees to assign an asset to.</small>
+        }
+      </div>
+
+      <div class="form-field">
+        <label for="assignedDate">Assigned Date</label>
+        <input pInputText id="assignedDate" type="date" [(ngModel)]="assignedDate" (ngModelChange)="clearFieldError('assigned_date')" />
+        @if (validationError('assigned_date')) {
+          <p-message severity="error" size="small" variant="simple">{{ validationError('assigned_date') }}</p-message>
+        }
+      </div>
+
+      <div class="form-field">
+        <label for="expectedReturnDate">Expected Return Date</label>
+        <input pInputText id="expectedReturnDate" type="date" [(ngModel)]="expectedReturnDate" (ngModelChange)="clearFieldError('expected_return_date')" />
+        @if (validationError('expected_return_date')) {
+          <p-message severity="error" size="small" variant="simple">{{ validationError('expected_return_date') }}</p-message>
+        }
+      </div>
+
+      <div class="form-field">
+        <label for="allocationNotes">Notes</label>
+        <textarea pTextarea id="allocationNotes" rows="3" [(ngModel)]="notes" (ngModelChange)="clearFieldError('notes')"></textarea>
+        @if (validationError('notes')) {
+          <p-message severity="error" size="small" variant="simple">{{ validationError('notes') }}</p-message>
+        }
+      </div>
+    </div>
+  }
+
+  <ng-template #footer>
+    <p-button label="Cancel" severity="secondary" [outlined]="true" (onClick)="closeDialog()" />
+    <p-button label="Assign Asset" icon="pi pi-check" (onClick)="saveAllocation()" [disabled]="submitting() || lookupsLoading()" [loading]="submitting()" />
+  </ng-template>
+</p-dialog>

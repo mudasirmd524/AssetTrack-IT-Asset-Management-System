@@ -1,0 +1,32 @@
+<div class="app-layout">
+  <app-menu-list
+    class="layout-sidebar"
+    [class.is-collapsed]="sidebarCollapsed()"
+    [class.drawer-open]="mobileDrawerOpen()"
+    [collapsed]="sidebarCollapsed()"
+    [mobileOpen]="mobileDrawerOpen()"
+    (collapseToggle)="toggleSidebar()"
+    (itemSelected)="closeMobileDrawer()"
+  />
+
+  <div class="workspace">
+    <app-topbar (mobileMenuToggle)="toggleMobileDrawer()" />
+
+    <div class="workspace-scroll">
+      <main class="page-content" id="main-content">
+        <router-outlet />
+      </main>
+    </div>
+
+    <app-footer />
+  </div>
+
+  @if (mobileDrawerOpen()) {
+    <button
+      class="drawer-backdrop"
+      type="button"
+      aria-label="Close navigation menu"
+      (click)="closeMobileDrawer()"
+    ></button>
+  }
+</div>

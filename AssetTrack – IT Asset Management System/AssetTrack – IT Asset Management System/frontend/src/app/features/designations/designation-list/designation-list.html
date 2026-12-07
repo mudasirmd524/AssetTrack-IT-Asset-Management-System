@@ -1,0 +1,105 @@
+<div class="designation-page">
+  <p-toast />
+  <p-confirmDialog />
+
+  <div class="page-header">
+    <div>
+      <h2>Designations</h2>
+      <p>Manage job titles across your departments</p>
+    </div>
+
+    <button class="add-button" (click)="openAddDialog()" [disabled]="statusFilter === 'inactive'">
+      <i class="pi pi-plus"></i>
+      Add Designation
+    </button>
+  </div>
+
+  <div class="table-container">
+    <div class="table-toolbar">
+      <div class="search-control">
+        <i class="pi pi-search" aria-hidden="true"></i>
+        <input
+          id="designationSearch"
+          type="search"
+          [value]="searchTerm"
+          (input)="onSearchChange($event)"
+          placeholder="Search designation name, code, or department..."
+          aria-label="Search designations"
+        />
+      </div>
+
+      <div class="status-control">
+        <label for="designationStatusFilter">Status</label>
+        <select
+          id="designationStatusFilter"
+          [value]="statusFilter"
+          (change)="onStatusChange($event)"
+        >
+          <option value="active">Active</option>
+          <option value="inactive">Inactive</option>
+          <option value="all">All</option>
+        </select>
+      </div>
+    </div>
+
+    <p-table [value]="designations()" [tableStyle]="{ 'min-width': '50rem' }" stripedRows>
+      <ng-template #header>
+        <tr>
+          <th>ID</th>
+          <th>Designation Name</th>
+          <th>Code</th>
+          <th>Department</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </ng-template>
+
+      <ng-template #body let-designation>
+        <tr>
+          <td>{{ designation.id }}</td>
+          <td>{{ designation.name }}</td>
+          <td>{{ designation.code }}</td>
+          <td>{{ designation.department_name }}</td>
+          <td>
+            <span
+              [class.active-status]="designation.is_active"
+              [class.inactive-status]="!designation.is_active"
+            >
+              {{ designation.is_active ? 'Active' : 'Inactive' }}
+            </span>
+          </td>
+          <td>
+            @if (designation.is_active) {
+              <button class="action-button" title="Edit" (click)="openEditDialog(designation)">
+                <i class="pi pi-pencil"></i>
+              </button>
+              <button class="action-button" title="Deactivate" (click)="deactivateDesignation(designation)">
+                <i class="pi pi-trash"></i>
+              </button>
+            } @else {
+              <button class="action-button" title="Restore" (click)="restoreDesignation(designation)">
+                <i class="pi pi-refresh"></i>
+              </button>
+            }
+          </td>
+        </tr>
+      </ng-template>
+
+      <ng-template #emptymessage>
+        <tr>
+          <td colspan="6" class="empty-message">No designations found.</td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+
+  <app-designation-form
+    [visible]="showDialog()"
+    (visibleChange)="showDialog.set($event)"
+    [designation]="selectedDesignation()"
+    [departments]="departments()"
+    [validationErrors]="formErrors()"
+    (fieldEdited)="clearFieldError($event)"
+    (save)="saveDesignation($event)"
+  />
+</div>

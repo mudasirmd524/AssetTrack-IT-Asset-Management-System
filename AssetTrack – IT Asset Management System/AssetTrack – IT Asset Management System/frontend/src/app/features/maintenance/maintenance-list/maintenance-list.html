@@ -1,0 +1,128 @@
+<div class="maintenance-page">
+  <p-toast />
+  <p-confirmDialog />
+  <app-maintenance-form
+    [visible]="createDialogVisible()"
+    (visibleChange)="createDialogVisible.set($event)"
+    [record]="selectedRecord()"
+    (saved)="onMaintenanceSaved($event)"
+    (requestFailed)="onFormRequestFailed($event)"
+  />
+  <app-maintenance-history-dialog
+    [visible]="historyDialogVisible()"
+    [record]="historyRecord()"
+    (visibleChange)="onHistoryDialogVisibleChange($event)"
+  />
+
+  <div class="page-header">
+    <div>
+      <h2>Maintenance</h2>
+      <p>Track asset repairs and maintenance status</p>
+    </div>
+    <button class="add-button" (click)="createMaintenance()">
+      <i class="pi pi-plus"></i> Create Maintenance
+    </button>
+  </div>
+
+  <div class="table-container">
+    <div class="table-toolbar">
+      <div class="search-control">
+        <i class="pi pi-search" aria-hidden="true"></i>
+        <input
+          id="maintenanceSearch"
+          type="search"
+          [value]="searchTerm"
+          (input)="onSearchChange($event)"
+          placeholder="Search asset tag, asset, issue, or vendor..."
+          aria-label="Search maintenance records"
+        />
+      </div>
+
+      <div class="status-control">
+        <label for="maintenanceStatusFilter">Status</label>
+        <select
+          id="maintenanceStatusFilter"
+          [value]="statusFilter"
+          (change)="onStatusChange($event)"
+        >
+          @for (option of statusOptions; track option.value) {
+            <option [value]="option.value">{{ option.label }}</option>
+          }
+        </select>
+      </div>
+    </div>
+
+    @if (loadError()) {
+      <p-message severity="error" class="load-error">{{ loadError() }}</p-message>
+    }
+
+    <p-table
+      [value]="records()"
+      [loading]="loading()"
+      [tableStyle]="{ 'min-width': '78rem' }"
+      stripedRows
+    >
+      <ng-template #header>
+        <tr>
+          <th>Asset Tag</th>
+          <th>Asset Name</th>
+          <th>Issue Title</th>
+          <th>Reported Date</th>
+          <th>Status</th>
+          <th>Vendor</th>
+          <th>Cost</th>
+          <th>Completed Date</th>
+          <th>Actions</th>
+        </tr>
+      </ng-template>
+      <ng-template #body let-record>
+        <tr>
+          <td class="asset-tag">{{ record.asset_tag }}</td>
+          <td>{{ record.asset_name }}</td>
+          <td>{{ record.issue_title }}</td>
+          <td>{{ record.reported_date }}</td>
+          <td>
+            <span
+              class="status-badge"
+              [class.open]="record.status === 'open'"
+              [class.in_progress]="record.status === 'in_progress'"
+              [class.completed]="record.status === 'completed'"
+            >
+              {{ statusLabel(record.status) }}
+            </span>
+          </td>
+          <td>{{ record.vendor || '—' }}</td>
+          <td>{{ formatCost(record.cost) }}</td>
+          <td>{{ record.completed_date || '—' }}</td>
+          <td class="actions-cell">
+            <button
+              class="action-button view-action"
+              title="View maintenance details"
+              [attr.aria-label]="'View maintenance details for ' + record.asset_tag"
+              (click)="viewMaintenance(record)"
+            >
+              <i class="pi pi-eye"></i>
+            </button>
+            @if (record.status !== 'completed') {
+              <button
+                class="action-button edit-action"
+                title="Edit maintenance"
+                [attr.aria-label]="'Edit maintenance for ' + record.asset_tag"
+                (click)="editMaintenance(record)"
+              >
+                <i class="pi pi-pencil"></i>
+              </button>
+            }
+          </td>
+        </tr>
+      </ng-template>
+      <ng-template #emptymessage>
+        <tr>
+          <td colspan="9" class="empty-message">
+            {{ loadError() ? 'Maintenance records are unavailable.' : 'No maintenance records found.' }}
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+</div>

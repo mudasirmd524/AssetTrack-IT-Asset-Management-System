@@ -1,0 +1,38 @@
+.form-container {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 8px 0;
+}
+
+.form-field {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 8px;
+
+  label {
+    color: #334155;
+    font-size: 14px;
+    font-weight: 500;
+  }
+
+  input,
+  p-select,
+  textarea {
+    width: 100%;
+  }
+
+  textarea { resize: vertical; }
+}
+
+.hint {
+  color: var(--p-text-muted-color);
+  font-size: 12px;
+}
+
+.loading-panel {
+  display: grid;
+  min-height: 180px;
+  place-items: center;
+}

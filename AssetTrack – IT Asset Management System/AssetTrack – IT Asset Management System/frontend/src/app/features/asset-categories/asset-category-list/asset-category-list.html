@@ -1,0 +1,63 @@
+<div class="inventory-page">
+  <p-toast />
+  <p-confirmDialog />
+
+  <div class="page-header">
+    <div>
+      <h2>Asset Categories</h2>
+      <p>Organize and manage your asset categories</p>
+    </div>
+    <button class="add-button" (click)="openAddDialog()" [disabled]="statusFilter === 'inactive'">
+      <i class="pi pi-plus"></i> Add Category
+    </button>
+  </div>
+
+  <div class="table-container">
+    <div class="table-toolbar">
+      <div class="search-control">
+        <i class="pi pi-search" aria-hidden="true"></i>
+        <input type="search" [value]="searchTerm" (input)="onSearchChange($event)" placeholder="Search category name or code..." aria-label="Search categories" />
+      </div>
+      <div class="status-control">
+        <label for="categoryStatus">Status</label>
+        <select id="categoryStatus" [value]="statusFilter" (change)="onStatusChange($event)">
+          <option value="active">Active</option>
+          <option value="inactive">Inactive</option>
+          <option value="all">All</option>
+        </select>
+      </div>
+    </div>
+
+    <p-table [value]="categories()" [loading]="loading()" [tableStyle]="{ 'min-width': '48rem' }" stripedRows>
+      <ng-template #header>
+        <tr><th>Category Name</th><th>Code</th><th>Description</th><th>Status</th><th>Actions</th></tr>
+      </ng-template>
+      <ng-template #body let-category>
+        <tr>
+          <td>{{ category.name }}</td>
+          <td>{{ category.code }}</td>
+          <td class="description-cell">{{ category.description || '—' }}</td>
+          <td><span [class.active-status]="category.is_active" [class.inactive-status]="!category.is_active">{{ category.is_active ? 'Active' : 'Inactive' }}</span></td>
+          <td>
+            @if (category.is_active) {
+              <button class="action-button" title="Edit category" aria-label="Edit category" (click)="openEditDialog(category)"><i class="pi pi-pencil"></i></button>
+              <button class="action-button" title="Deactivate category" aria-label="Deactivate category" (click)="deactivateCategory(category)"><i class="pi pi-trash"></i></button>
+            } @else {
+              <button class="action-button" title="Restore category" aria-label="Restore category" (click)="restoreCategory(category)"><i class="pi pi-refresh"></i></button>
+            }
+          </td>
+        </tr>
+      </ng-template>
+      <ng-template #emptymessage><tr><td colspan="5" class="empty-message">No asset categories found.</td></tr></ng-template>
+    </p-table>
+  </div>
+
+  <app-asset-category-form
+    [visible]="showDialog()"
+    (visibleChange)="showDialog.set($event)"
+    [category]="selectedCategory()"
+    [validationErrors]="formErrors()"
+    (fieldEdited)="clearFieldError($event)"
+    (save)="saveCategory($event)"
+  />
+</div>

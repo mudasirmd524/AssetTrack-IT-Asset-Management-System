@@ -1,0 +1,71 @@
+<p-dialog
+  [(visible)]="visible"
+  [modal]="true"
+  header="Maintenance Details & History"
+  [style]="{ width: '900px' }"
+  [breakpoints]="{ '960px': '94vw' }"
+  (onHide)="closeDialog()"
+>
+  @if (record; as maintenance) {
+    <div class="history-content">
+      <div class="record-details">
+        <div class="detail-item"><span>Asset Tag</span><strong>{{ maintenance.asset_tag }}</strong></div>
+        <div class="detail-item"><span>Asset Name</span><strong>{{ maintenance.asset_name }}</strong></div>
+        <div class="detail-item"><span>Issue Title</span><strong>{{ maintenance.issue_title }}</strong></div>
+        <div class="detail-item detail-wide"><span>Description</span><p>{{ maintenance.description || '\u2014' }}</p></div>
+        <div class="detail-item"><span>Reported Date</span><strong>{{ maintenance.reported_date }}</strong></div>
+        <div class="detail-item"><span>Status</span>
+          <span class="status-badge" [class.open]="maintenance.status === 'open'" [class.in_progress]="maintenance.status === 'in_progress'" [class.completed]="maintenance.status === 'completed'">
+            {{ statusLabel(maintenance.status) }}
+          </span>
+        </div>
+        <div class="detail-item"><span>Vendor</span><strong>{{ maintenance.vendor || '\u2014' }}</strong></div>
+        <div class="detail-item"><span>Cost</span><strong>{{ formatCost(maintenance.cost) }}</strong></div>
+        <div class="detail-item"><span>Completed Date</span><strong>{{ maintenance.completed_date || '\u2014' }}</strong></div>
+        <div class="detail-item detail-wide"><span>Notes</span><p>{{ maintenance.notes || '\u2014' }}</p></div>
+      </div>
+
+      <section class="history-section" aria-labelledby="maintenanceHistoryHeading">
+        <h3 id="maintenanceHistoryHeading">Maintenance History for {{ maintenance.asset_tag }}</h3>
+        @if (loading()) {
+          <div class="loading-panel">
+            <p-progressspinner strokeWidth="4" ariaLabel="Loading maintenance history" />
+          </div>
+        } @else if (loadError()) {
+          <p-message severity="error">{{ loadError() }}</p-message>
+        } @else if (history().length === 0) {
+          <div class="empty-state">No maintenance history found for this asset.</div>
+        } @else {
+          <p-table [value]="history()" [tableStyle]="{ 'min-width': '40rem' }" stripedRows>
+            <ng-template #header>
+              <tr>
+                <th>Issue Title</th>
+                <th>Reported Date</th>
+                <th>Status</th>
+                <th>Completed Date</th>
+              </tr>
+            </ng-template>
+            <ng-template #body let-entry>
+              <tr>
+                <td>{{ entry.issue_title }}</td>
+                <td>{{ entry.reported_date }}</td>
+                <td>
+                  <span class="status-badge" [class.open]="entry.status === 'open'" [class.in_progress]="entry.status === 'in_progress'" [class.completed]="entry.status === 'completed'">
+                    {{ statusLabel(entry.status) }}
+                  </span>
+                </td>
+                <td>{{ entry.completed_date || '\u2014' }}</td>
+              </tr>
+            </ng-template>
+          </p-table>
+        }
+      </section>
+    </div>
+  } @else {
+    <p-message severity="error">Maintenance details are unavailable.</p-message>
+  }
+
+  <ng-template #footer>
+    <p-button label="Close" severity="secondary" [outlined]="true" (onClick)="closeDialog()" />
+  </ng-template>
+</p-dialog>

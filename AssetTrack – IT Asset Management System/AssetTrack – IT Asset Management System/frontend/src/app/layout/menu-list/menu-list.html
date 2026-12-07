@@ -1,0 +1,36 @@
+<aside
+  class="sidebar"
+  [class.is-collapsed]="collapsed() && !mobileOpen()"
+  [class.is-mobile-open]="mobileOpen()"
+  aria-label="AssetTrack navigation"
+>
+  <div class="sidebar-header">
+    <a class="brand" routerLink="/dashboard" aria-label="AssetTrack dashboard" (click)="onItemSelected()">
+      <span class="brand-mark" aria-hidden="true"><i class="pi pi-box"></i></span>
+      <span class="brand-name">Asset<span>Track</span></span>
+    </a>
+    <p-button
+      class="collapse-control"
+      [icon]="collapsed() ? 'pi pi-angle-right' : 'pi pi-angle-left'"
+      [text]="true"
+      [rounded]="true"
+      severity="secondary"
+      [ariaLabel]="collapsed() ? 'Expand sidebar' : 'Collapse sidebar'"
+      (onClick)="collapseToggle.emit()"
+    />
+  </div>
+
+  <div class="section-label">WORKSPACE</div>
+
+  <p-panelmenu
+    class="navigation"
+    [model]="menuItems"
+    [multiple]="true"
+    aria-label="Main navigation"
+  />
+
+  <div class="sidebar-footer">
+    <span class="footer-mark" aria-hidden="true"><i class="pi pi-shield"></i></span>
+    <span class="footer-copy">IT asset management</span>
+  </div>
+</aside>

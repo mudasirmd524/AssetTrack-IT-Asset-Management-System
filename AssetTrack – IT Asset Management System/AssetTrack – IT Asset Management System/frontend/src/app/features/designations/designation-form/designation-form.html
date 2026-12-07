@@ -1,0 +1,97 @@
+<p-dialog
+  [(visible)]="visible"
+  [modal]="true"
+  [header]="designation ? 'Edit Designation' : 'Add Designation'"
+  [style]="{ width: '470px' }"
+  (onHide)="closeDialog()"
+>
+  <div class="form-container">
+    <div class="form-field">
+      <label for="designationName">Designation Name</label>
+      <input
+        pInputText
+        id="designationName"
+        type="text"
+        [(ngModel)]="name"
+        (ngModelChange)="fieldEdited.emit('name')"
+        placeholder="Enter designation name"
+        required
+      />
+      @if (validationErrors.name) {
+        <p-message severity="error" size="small" variant="simple">
+          {{ validationErrors.name }}
+        </p-message>
+      }
+    </div>
+
+    <div class="form-field">
+      <label for="designationCode">Designation Code</label>
+      <input
+        pInputText
+        id="designationCode"
+        type="text"
+        [(ngModel)]="code"
+        (ngModelChange)="fieldEdited.emit('code')"
+        placeholder="Enter designation code"
+        required
+      />
+      @if (validationErrors.code) {
+        <p-message severity="error" size="small" variant="simple">
+          {{ validationErrors.code }}
+        </p-message>
+      }
+    </div>
+
+    <div class="form-field">
+      <label for="designationDepartment">Department</label>
+      <p-select
+        inputId="designationDepartment"
+        [options]="departments"
+        optionLabel="name"
+        optionValue="id"
+        [(ngModel)]="departmentId"
+        (ngModelChange)="fieldEdited.emit('department')"
+        placeholder="Select a department"
+        [filter]="true"
+        filterPlaceholder="Find a department"
+        [showClear]="true"
+      />
+      @if (validationErrors.department) {
+        <p-message severity="error" size="small" variant="simple">
+          {{ validationErrors.department }}
+        </p-message>
+      }
+    </div>
+
+    <div class="form-field">
+      <label for="designationStatus">Status</label>
+      <p-select
+        inputId="designationStatus"
+        [options]="statusOptions"
+        optionLabel="label"
+        optionValue="value"
+        [(ngModel)]="isActive"
+        (ngModelChange)="fieldEdited.emit('is_active')"
+      />
+      @if (validationErrors.is_active) {
+        <p-message severity="error" size="small" variant="simple">
+          {{ validationErrors.is_active }}
+        </p-message>
+      }
+    </div>
+  </div>
+
+  <ng-template #footer>
+    <p-button
+      label="Cancel"
+      severity="secondary"
+      [outlined]="true"
+      (onClick)="closeDialog()"
+    />
+    <p-button
+      label="Save Designation"
+      icon="pi pi-check"
+      (onClick)="saveDesignation()"
+    />
+  </ng-template>
+</p-dialog>

@@ -1,0 +1,264 @@
+:host {
+  display: block;
+  height: 100%;
+  min-width: 0;
+}
+
+.sidebar {
+  position: relative;
+  display: flex;
+  flex: 0 0 250px;
+  flex-direction: column;
+  width: 250px;
+  height: 100%;
+  min-height: 100%;
+  padding: 20px 14px 14px;
+  overflow: hidden;
+  color: var(--p-text-color);
+  background: var(--p-surface-0);
+  border-right: 1px solid var(--p-content-border-color);
+  transition: width 220ms ease, flex-basis 220ms ease, transform 220ms ease;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-height: 42px;
+  margin: 0 7px;
+  color: var(--p-text-color);
+  text-decoration: none;
+  white-space: nowrap;
+
+  &:focus-visible {
+    outline: 2px solid var(--p-blue-400);
+    outline-offset: 3px;
+  }
+}
+
+.sidebar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-width: 0;
+  margin-bottom: 28px;
+}
+
+.brand-mark {
+  display: grid;
+  flex: 0 0 36px;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  color: var(--p-blue-600);
+  background: var(--p-blue-50);
+  border: 1px solid var(--p-blue-100);
+  border-radius: 9px;
+
+  i {
+    font-size: 17px;
+  }
+}
+
+.brand-name {
+  color: var(--p-text-color);
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.45px;
+
+  span {
+    color: var(--p-blue-600);
+  }
+}
+
+.section-label {
+  margin: 0 12px 10px;
+  color: var(--p-text-muted-color);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  white-space: nowrap;
+}
+
+.navigation {
+  display: block;
+  min-width: 0;
+}
+
+:host ::ng-deep .navigation {
+  .p-panelmenu-panel {
+    margin: 0 0 4px;
+    border: 0;
+  }
+
+  .p-panelmenu-header-content,
+  .p-panelmenu-content {
+    background: transparent;
+    border: 0;
+  }
+
+  .p-panelmenu-header-link,
+  .p-panelmenu-item-link {
+    min-height: 42px;
+    gap: 12px;
+    padding: 0 12px;
+    color: var(--p-text-muted-color);
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    text-decoration: none;
+    transition: color 160ms ease, background-color 160ms ease, border-color 160ms ease;
+
+    &:hover {
+      color: var(--p-text-color);
+      background: var(--p-surface-50);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--p-blue-400);
+      outline-offset: 2px;
+    }
+  }
+
+  .p-panelmenu-item-link-active {
+    color: var(--p-blue-700);
+    background: var(--p-blue-50);
+    border-color: var(--p-blue-100);
+    font-weight: 600;
+  }
+
+  .p-panelmenu-item-link-active .p-panelmenu-item-icon,
+  .p-panelmenu-item-link-active .p-panelmenu-header-icon {
+    color: var(--p-blue-600);
+  }
+
+  .p-panelmenu-item-icon,
+  .p-panelmenu-header-icon {
+    flex: 0 0 18px;
+    width: 18px;
+    color: var(--p-text-muted-color);
+    font-size: 16px;
+    text-align: center;
+  }
+
+  .p-panelmenu-item-label,
+  .p-panelmenu-header-label {
+    overflow: hidden;
+    font-size: 12px;
+    font-weight: 500;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+.sidebar-footer {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  margin-top: auto;
+  padding: 10px 5px 0;
+  color: var(--p-text-muted-color);
+  border-top: 1px solid var(--p-content-border-color);
+  white-space: nowrap;
+}
+
+.footer-mark {
+  display: grid;
+  flex: 0 0 18px;
+  place-items: center;
+  color: var(--p-blue-600);
+  font-size: 13px;
+}
+
+.footer-copy {
+  flex: 1 1 auto;
+  overflow: hidden;
+  font-size: 10px;
+  text-overflow: ellipsis;
+}
+
+:host ::ng-deep .collapse-control .p-button {
+  width: 32px;
+  height: 32px;
+  color: var(--p-text-muted-color);
+
+  &:hover {
+    color: var(--p-blue-600);
+    background: var(--p-blue-50);
+  }
+}
+
+.sidebar.is-collapsed {
+  flex-basis: 76px;
+  width: 76px;
+  padding-inline: 10px;
+
+  .sidebar-header {
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 8px;
+    margin-bottom: 18px;
+  }
+
+  .brand {
+    justify-content: center;
+    margin-inline: 0;
+  }
+
+  .brand-name,
+  .section-label,
+  .footer-copy {
+    display: none;
+  }
+
+  .sidebar-footer {
+    justify-content: center;
+    padding-inline: 0;
+  }
+}
+
+:host ::ng-deep .sidebar.is-collapsed .navigation {
+  .p-panelmenu-item-link,
+  .p-panelmenu-header-link {
+    justify-content: center;
+    padding-inline: 0;
+  }
+
+  .p-panelmenu-item-label,
+  .p-panelmenu-header-label {
+    display: none;
+  }
+}
+
+@media (max-width: 760px) {
+  .sidebar {
+    position: fixed;
+    z-index: 1000;
+    inset-block: 0;
+    inset-inline-start: 0;
+    width: min(250px, 86vw);
+    height: 100dvh;
+    min-height: 100dvh;
+    flex-basis: auto;
+    padding-inline: 14px;
+    box-shadow: 12px 0 32px rgb(15 23 42 / 12%);
+    transform: translateX(-105%);
+
+    &.is-mobile-open {
+      transform: translateX(0);
+    }
+
+  }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sidebar,
+  :host ::ng-deep .navigation .p-panelmenu-item-link,
+  :host ::ng-deep .navigation .p-panelmenu-header-link,
+  :host ::ng-deep .collapse-control .p-button {
+    transition: none;
+  }
+}

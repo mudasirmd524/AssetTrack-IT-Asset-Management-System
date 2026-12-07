@@ -1,0 +1,56 @@
+<p-dialog
+  [(visible)]="visible"
+  [modal]="true"
+  header="Return Asset"
+  [style]="{ width: '620px' }"
+  [breakpoints]="{ '640px': '94vw' }"
+  (onHide)="closeDialog()"
+>
+  @if (loading()) {
+    <div class="loading-panel"><p-progressspinner strokeWidth="4" ariaLabel="Loading allocation" /></div>
+  } @else if (loadFailed()) {
+    <div class="form-container">
+      <p-message severity="error">Allocation details are unavailable.</p-message>
+    </div>
+  } @else if (allocation(); as record) {
+    <div class="form-container">
+      @if (record.status !== 'allocated') {
+        <p-message severity="info">This allocation has already been returned. No further return can be recorded.</p-message>
+      }
+      @if (statusError && record.status === 'allocated') {
+        <p-message severity="error">{{ statusError }}</p-message>
+      }
+
+      <h3>Allocation Details</h3>
+      <div class="details-grid">
+        <div class="detail-field"><span>Asset Tag</span><strong>{{ record.asset_tag }}</strong></div>
+        <div class="detail-field"><span>Asset Name</span><strong>{{ record.asset_name }}</strong></div>
+        <div class="detail-field"><span>Employee ID</span><strong>{{ record.employee_id }}</strong></div>
+        <div class="detail-field"><span>Employee Name</span><strong>{{ record.employee_name }}</strong></div>
+        <div class="detail-field"><span>Assigned Date</span><strong>{{ record.assigned_date }}</strong></div>
+        <div class="detail-field"><span>Expected Return Date</span><strong>{{ record.expected_return_date || '—' }}</strong></div>
+      </div>
+
+      @if (record.status === 'allocated') {
+        <div class="form-field">
+          <label for="returnedDate">Returned Date</label>
+          <input pInputText id="returnedDate" type="date" [(ngModel)]="returnedDate" (ngModelChange)="clearReturnDateError()" />
+          @if (returnedDateError) {
+            <p-message severity="error" size="small" variant="simple">{{ returnedDateError }}</p-message>
+          }
+        </div>
+        <div class="form-field">
+          <label for="returnNotes">Return Notes</label>
+          <textarea pTextarea id="returnNotes" rows="3" [(ngModel)]="returnNotes"></textarea>
+        </div>
+      }
+    </div>
+  }
+
+  <ng-template #footer>
+    <p-button label="Cancel" severity="secondary" [outlined]="true" (onClick)="closeDialog()" />
+    @if (allocation()?.status === 'allocated' && !loadFailed()) {
+      <p-button label="Confirm Return" icon="pi pi-check" (onClick)="saveReturn()" [disabled]="loading() || submitting()" [loading]="submitting()" />
+    }
+  </ng-template>
+</p-dialog>

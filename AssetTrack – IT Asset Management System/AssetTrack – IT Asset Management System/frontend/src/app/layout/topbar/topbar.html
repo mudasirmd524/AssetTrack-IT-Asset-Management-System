@@ -1,0 +1,54 @@
+<header class="topbar" aria-label="Application toolbar">
+  <div class="topbar-start">
+    <p-button
+      class="mobile-menu-button"
+      icon="pi pi-bars"
+      [text]="true"
+      [rounded]="true"
+      severity="secondary"
+      ariaLabel="Open navigation menu"
+      (onClick)="mobileMenuToggle.emit()"
+    />
+  </div>
+
+  <div class="topbar-actions">
+    <p-button
+      class="notification-button"
+      icon="pi pi-bell"
+      [text]="true"
+      [rounded]="true"
+      severity="secondary"
+      ariaLabel="Notifications"
+      (onClick)="notificationsClick.emit()"
+    />
+
+    <span class="profile-divider" aria-hidden="true"></span>
+
+    <p-avatar
+      class="profile-avatar"
+      icon="pi pi-user"
+      shape="circle"
+      ariaLabel="User account"
+    />
+    <p-button
+      class="profile-menu-button"
+      [label]="username()"
+      icon="pi pi-chevron-down"
+      iconPos="right"
+      [text]="true"
+      severity="secondary"
+      ariaLabel="Open account menu"
+      (onClick)="profileMenu.toggle($event)"
+    />
+
+    <p-menu
+      #profileMenu
+      styleClass="profile-menu"
+      [model]="profileItems"
+      [popup]="true"
+      appendTo="body"
+      [style]="profileMenuStyle"
+      ariaLabel="Account menu"
+    />
+  </div>
+</header>

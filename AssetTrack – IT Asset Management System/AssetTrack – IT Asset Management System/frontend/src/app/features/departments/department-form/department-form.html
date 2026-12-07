@@ -1,0 +1,71 @@
+<p-dialog
+  [(visible)]="visible"
+  [modal]="true"
+  [header]="department ? 'Edit Department' : 'Add Department'"
+  [style]="{ width: '450px' }"
+  (onHide)="closeDialog()"
+>
+
+  <div class="form-container">
+
+    <div class="form-field">
+      <label for="name">Department Name</label>
+      <input
+        pInputText
+        id="name"
+        type="text"
+        [(ngModel)]="name"
+        (ngModelChange)="fieldEdited.emit('name')"
+        placeholder="Enter department name"
+      />
+      @if (validationErrors.name) {
+        <p-message severity="error" size="small" variant="simple">
+          {{ validationErrors.name }}
+        </p-message>
+      }
+    </div>
+
+    <div class="form-field">
+      <label for="code">Department Code</label>
+      <input
+        pInputText
+        id="code"
+        type="text"
+        [(ngModel)]="code"
+        (ngModelChange)="fieldEdited.emit('code')"
+        placeholder="Enter department code"
+      />
+      @if (validationErrors.code) {
+        <p-message severity="error" size="small" variant="simple">
+          {{ validationErrors.code }}
+        </p-message>
+      }
+    </div>
+
+    <div class="form-field checkbox-field">
+      <p-checkbox
+        inputId="is_active"
+        [(ngModel)]="is_active"
+        [binary]="true"
+      />
+      <label for="is_active">Active</label>
+    </div>
+
+  </div>
+
+  <ng-template #footer>
+    <p-button
+      label="Cancel"
+      severity="secondary"
+      [outlined]="true"
+      (onClick)="closeDialog()"
+    />
+
+    <p-button
+      label="Save Department"
+      icon="pi pi-check"
+      (onClick)="saveDepartment()"
+    />
+  </ng-template>
+
+</p-dialog>

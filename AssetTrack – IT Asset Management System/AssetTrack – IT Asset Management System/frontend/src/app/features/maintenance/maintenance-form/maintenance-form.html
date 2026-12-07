@@ -1,0 +1,190 @@
+<p-dialog
+  [(visible)]="visible"
+  [modal]="true"
+  [header]="record ? 'Edit Maintenance' : 'Create Maintenance'"
+  [style]="{ width: '620px' }"
+  [breakpoints]="{ '640px': '94vw' }"
+  (onHide)="closeDialog()"
+>
+  @if (assetsLoading()) {
+    <div class="loading-panel">
+      <p-progressspinner strokeWidth="4" ariaLabel="Loading available assets" />
+    </div>
+  } @else {
+    <div class="form-container">
+      @if (assetsError) {
+        <p-message severity="error" size="small" variant="simple">{{ assetsError }}</p-message>
+      }
+
+      @if (record) {
+        <div class="form-field asset-summary">
+          <label>Asset</label>
+          <div>{{ record.asset_tag }} — {{ record.asset_name }}</div>
+        </div>
+      } @else {
+      <div class="form-field">
+        <label for="maintenanceAsset">Asset</label>
+        <p-select
+          inputId="maintenanceAsset"
+          [options]="assets()"
+          optionLabel="display_label"
+          optionValue="id"
+          [(ngModel)]="assetId"
+          (ngModelChange)="clearFieldError('asset')"
+          placeholder="Select an available asset"
+          [filter]="true"
+          filterPlaceholder="Search assets"
+          [showClear]="true"
+        />
+        @if (validationError('asset')) {
+          <p-message severity="error" size="small" variant="simple">{{ validationError('asset') }}</p-message>
+        }
+        @if (assets().length === 0 && !assetsError) {
+          <small class="hint">There are no active available assets.</small>
+        }
+      </div>
+      }
+
+      <div class="form-field">
+        <label for="maintenanceIssueTitle">Issue Title</label>
+        <input
+          pInputText
+          id="maintenanceIssueTitle"
+          type="text"
+          [(ngModel)]="issueTitle"
+          (ngModelChange)="clearFieldError('issue_title')"
+          [disabled]="record?.status === 'completed'"
+          placeholder="Enter issue title"
+          required
+        />
+        @if (validationError('issue_title')) {
+          <p-message severity="error" size="small" variant="simple">{{ validationError('issue_title') }}</p-message>
+        }
+      </div>
+
+      <div class="form-field">
+        <label for="maintenanceReportedDate">Reported Date</label>
+        <input
+          pInputText
+          id="maintenanceReportedDate"
+          type="date"
+          [(ngModel)]="reportedDate"
+          (ngModelChange)="onReportedDateChange()"
+          [disabled]="record?.status === 'completed'"
+          required
+        />
+        @if (validationError('reported_date')) {
+          <p-message severity="error" size="small" variant="simple">{{ validationError('reported_date') }}</p-message>
+        }
+      </div>
+
+      <div class="form-field">
+        <label for="maintenanceDescription">Description</label>
+        <textarea
+          pTextarea
+          id="maintenanceDescription"
+          rows="3"
+          [(ngModel)]="description"
+          (ngModelChange)="clearFieldError('description')"
+          [disabled]="record?.status === 'completed'"
+        ></textarea>
+        @if (validationError('description')) {
+          <p-message severity="error" size="small" variant="simple">{{ validationError('description') }}</p-message>
+        }
+      </div>
+
+      <div class="form-field">
+        <label for="maintenanceVendor">Vendor</label>
+        <input
+          pInputText
+          id="maintenanceVendor"
+          type="text"
+          [(ngModel)]="vendor"
+          (ngModelChange)="clearFieldError('vendor')"
+          [disabled]="record?.status === 'completed'"
+          placeholder="Enter vendor (optional)"
+        />
+        @if (validationError('vendor')) {
+          <p-message severity="error" size="small" variant="simple">{{ validationError('vendor') }}</p-message>
+        }
+      </div>
+
+      <div class="form-field">
+        <label for="maintenanceCost">Cost</label>
+        <input
+          pInputText
+          id="maintenanceCost"
+          type="number"
+          min="0"
+          step="0.01"
+          [(ngModel)]="cost"
+          (ngModelChange)="clearFieldError('cost')"
+          [disabled]="record?.status === 'completed'"
+          placeholder="Enter cost (optional)"
+        />
+        @if (validationError('cost')) {
+          <p-message severity="error" size="small" variant="simple">{{ validationError('cost') }}</p-message>
+        }
+      </div>
+
+      <div class="form-field">
+        <label for="maintenanceNotes">Notes</label>
+        <textarea
+          pTextarea
+          id="maintenanceNotes"
+          rows="3"
+          [(ngModel)]="notes"
+          (ngModelChange)="clearFieldError('notes')"
+          [disabled]="record?.status === 'completed'"
+        ></textarea>
+        @if (validationError('notes')) {
+          <p-message severity="error" size="small" variant="simple">{{ validationError('notes') }}</p-message>
+        }
+      </div>
+
+      @if (record) {
+        <div class="form-field">
+          <label for="maintenanceStatus">Status</label>
+          <p-select
+            inputId="maintenanceStatus"
+            [options]="statusOptions()"
+            optionLabel="label"
+            optionValue="value"
+            [(ngModel)]="maintenanceStatus"
+            (ngModelChange)="onStatusChange($event)"
+            appendTo="body"
+            [overlayOptions]="{ autoZIndex: true, baseZIndex: 1200 }"
+            [disabled]="record.status === 'completed'"
+          />
+          @if (validationError('status')) {
+            <p-message severity="error" size="small" variant="simple">{{ validationError('status') }}</p-message>
+          }
+        </div>
+
+        @if (maintenanceStatus === 'completed') {
+          <div class="form-field">
+            <label for="maintenanceCompletedDate">Completed Date</label>
+            <input
+              pInputText
+              id="maintenanceCompletedDate"
+              type="date"
+              [(ngModel)]="completedDate"
+              (ngModelChange)="clearFieldError('completed_date')"
+              [disabled]="record.status === 'completed'"
+            />
+            @if (validationError('completed_date')) {
+              <p-message severity="error" size="small" variant="simple">{{ validationError('completed_date') }}</p-message>
+            }
+          </div>
+        }
+      }
+    </div>
+  }
+
+  <ng-template #footer>
+    <p-button label="Cancel" severity="secondary" [outlined]="true" (onClick)="closeDialog()" [disabled]="submitting()" />
+    @if (record?.status !== 'completed') {
+      <p-button [label]="record ? 'Save Changes' : 'Create Maintenance'" icon="pi pi-check" (onClick)="saveMaintenance()" [disabled]="submitting() || assetsLoading() || (!record && assets().length === 0)" [loading]="submitting()" />
+    }
+  </ng-template>
+</p-dialog>

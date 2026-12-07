@@ -1,0 +1,134 @@
+
+<div class="department-page">
+  <p-toast />
+  <p-confirmDialog />
+
+  <div class="page-header">
+    <div>
+      <h2>Departments</h2>
+      <p>Manage your organization departments</p>
+    </div>
+
+    <button
+      class="add-button"
+      (click)="openAddDialog()"
+      [disabled]="statusFilter === 'inactive'"
+    >
+      <i class="pi pi-plus"></i>
+      Add Department
+    </button>
+  </div>
+
+  <div class="table-container">
+
+    <div class="table-toolbar">
+      <div class="search-control">
+        <i class="pi pi-search" aria-hidden="true"></i>
+        <input
+          id="departmentSearch"
+          type="search"
+          [value]="searchTerm"
+          (input)="onSearchChange($event)"
+          placeholder="Search department name or code..."
+          aria-label="Search department name or code"
+        />
+      </div>
+
+      <div class="status-control">
+        <label for="statusFilter">Status</label>
+        <select
+          id="statusFilter"
+          [value]="statusFilter"
+          (change)="onStatusChange($event)"
+        >
+          <option value="active">Active</option>
+          <option value="inactive">Inactive</option>
+          <option value="all">All</option>
+        </select>
+      </div>
+    </div>
+
+    <p-table
+      [value]="departments()"
+      [tableStyle]="{ 'min-width': '40rem' }"
+      stripedRows
+    >
+      <ng-template #header>
+        <tr>
+          <th>ID</th>
+          <th>Department Name</th>
+          <th>Code</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </ng-template>
+
+      <ng-template #body let-department>
+        <tr>
+          <td>{{ department.id }}</td>
+          <td>{{ department.name }}</td>
+          <td>{{ department.code }}</td>
+
+          <td>
+            <span
+              [class.active-status]="department.is_active"
+              [class.inactive-status]="!department.is_active"
+            >
+              {{ department.is_active ? 'Active' : 'Inactive' }}
+            </span>
+          </td>
+
+          <td>
+            @if (department.is_active) {
+
+              <button
+                class="action-button"
+                title="Edit"
+                (click)="openEditDialog(department)"
+              >
+                <i class="pi pi-pencil"></i>
+              </button>
+
+              <button
+                class="action-button"
+                title="Deactivate"
+                (click)="deleteDepartment(department)"
+              >
+                <i class="pi pi-trash"></i>
+              </button>
+
+            } @else {
+
+              <button
+                class="action-button"
+                title="Restore"
+                (click)="restoreDepartment(department)"
+              >
+                <i class="pi pi-refresh"></i>
+              </button>
+
+            }
+          </td>
+        </tr>
+      </ng-template>
+
+      <ng-template #emptymessage>
+        <tr>
+          <td colspan="5" class="empty-message">
+            No departments found.
+          </td>
+        </tr>
+      </ng-template>
+
+    </p-table>
+  </div>
+
+  <app-department-form
+    [(visible)]="showDialog"
+    [department]="selectedDepartment"
+    [validationErrors]="formErrors()"
+    (fieldEdited)="clearFieldError($event)"
+    (save)="saveDepartment($event)"
+  />
+
+</div>

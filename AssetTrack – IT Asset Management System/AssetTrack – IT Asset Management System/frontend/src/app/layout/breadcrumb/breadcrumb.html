@@ -1,0 +1,19 @@
+<p-breadcrumb
+  [home]="home"
+  [model]="items()"
+  homeAriaLabel="Home"
+  styleClass="assettrack-breadcrumb"
+>
+  <ng-template pTemplate="item" let-item>
+    @if (item.disabled) {
+      <span class="p-breadcrumb-item-link p-breadcrumb-item-label breadcrumb-current" aria-current="page">
+        {{ item.label }}
+      </span>
+    } @else {
+      <a class="p-breadcrumb-item-link breadcrumb-link" [routerLink]="item.routerLink">
+        <span class="p-breadcrumb-item-label">{{ item.label }}</span>
+      </a>
+    }
+  </ng-template>
+  <ng-template pTemplate="separator"></ng-template>
+</p-breadcrumb>

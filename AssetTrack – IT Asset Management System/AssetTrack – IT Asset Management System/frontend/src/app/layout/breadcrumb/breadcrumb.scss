@@ -1,0 +1,88 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+:host ::ng-deep .assettrack-breadcrumb {
+  padding: 0;
+  color: var(--p-text-muted-color);
+  background: transparent;
+  border: 0;
+
+  .p-breadcrumb-list {
+    flex-wrap: nowrap;
+    gap: 8px;
+  }
+
+  .p-breadcrumb-item-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 30px;
+    padding: 4px 7px;
+    color: var(--p-text-muted-color);
+    border-radius: 6px;
+    font-size: 12px;
+    line-height: 1.4;
+    text-decoration: none;
+    transition: color 150ms ease, background-color 150ms ease;
+  }
+
+  .breadcrumb-link:hover {
+    color: var(--p-blue-700);
+    background: var(--p-blue-50);
+  }
+
+  .breadcrumb-link:focus-visible {
+    outline: 2px solid var(--p-blue-400);
+    outline-offset: 2px;
+  }
+
+  .breadcrumb-current {
+    color: var(--p-text-color);
+    font-weight: 600;
+    cursor: default;
+  }
+
+  .p-breadcrumb-home-item .p-breadcrumb-item-link {
+    color: var(--p-text-muted-color);
+  }
+
+  .p-breadcrumb-home-item .p-breadcrumb-item-link:hover {
+    color: var(--p-blue-700);
+    background: var(--p-blue-50);
+  }
+
+  .p-breadcrumb-item-icon {
+    font-size: 14px;
+  }
+
+  .p-breadcrumb-separator {
+    display: none;
+  }
+}
+
+@media (max-width: 600px) {
+  :host ::ng-deep .assettrack-breadcrumb {
+    .p-breadcrumb-list {
+      gap: 3px;
+      overflow-x: auto;
+      scrollbar-width: none;
+
+      &::-webkit-scrollbar {
+        display: none;
+      }
+    }
+
+    .p-breadcrumb-item-link {
+      padding-inline: 5px;
+      font-size: 11px;
+      white-space: nowrap;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :host ::ng-deep .assettrack-breadcrumb .p-breadcrumb-item-link {
+    transition: none;
+  }
+}

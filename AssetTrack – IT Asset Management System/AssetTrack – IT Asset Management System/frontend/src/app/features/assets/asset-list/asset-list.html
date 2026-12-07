@@ -1,0 +1,85 @@
+<div class="inventory-page">
+  <p-toast />
+  <p-confirmDialog />
+
+  <div class="page-header">
+    <div>
+      <h2>Assets</h2>
+      <p>Manage your organization's IT asset inventory</p>
+    </div>
+    <button class="add-button" (click)="openAddDialog()" [disabled]="statusFilter === 'inactive'">
+      <i class="pi pi-plus"></i> Add Asset
+    </button>
+  </div>
+
+  <div class="table-container">
+    <div class="table-toolbar">
+      <div class="search-control">
+        <i class="pi pi-search" aria-hidden="true"></i>
+        <input type="search" [value]="searchTerm" (input)="onSearchChange($event)" placeholder="Search tag, name, serial, brand, model, or category..." aria-label="Search assets" />
+      </div>
+      <div class="filter-controls">
+        <div class="filter-control">
+          <label for="assetCategoryFilter">Category</label>
+          <select id="assetCategoryFilter" [value]="categoryFilter ?? ''" (change)="onCategoryChange($event)">
+            <option value="">All categories</option>
+            @for (category of categories(); track category.id) { <option [value]="category.id">{{ category.name }}</option> }
+          </select>
+        </div>
+        <div class="filter-control">
+          <label for="assetLifecycleFilter">Lifecycle</label>
+          <select id="assetLifecycleFilter" [value]="lifecycleFilter" (change)="onLifecycleChange($event)">
+            @for (option of lifecycleOptions; track option.value) { <option [value]="option.value">{{ option.label }}</option> }
+          </select>
+        </div>
+        <div class="filter-control">
+          <label for="assetRecordFilter">Record Status</label>
+          <select id="assetRecordFilter" [value]="statusFilter" (change)="onRecordStatusChange($event)">
+            <option value="active">Active</option>
+            <option value="inactive">Inactive</option>
+            <option value="all">All</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <p-table [value]="visibleAssets()" [loading]="loading()" [tableStyle]="{ 'min-width': '92rem' }" stripedRows>
+      <ng-template #header>
+        <tr>
+          <th>Asset Tag</th><th>Asset Name</th><th>Category</th><th>Brand</th><th>Model</th>
+          <th>Serial Number</th><th>Purchase Date</th><th>Purchase Cost</th>
+          <th>Lifecycle Status</th><th>Record Status</th><th>Actions</th>
+        </tr>
+      </ng-template>
+      <ng-template #body let-asset>
+        <tr>
+          <td class="asset-tag">{{ asset.asset_tag }}</td><td>{{ asset.name }}</td>
+          <td>{{ categoryName(asset.category) }}</td><td>{{ asset.brand || '—' }}</td>
+          <td>{{ asset.model || '—' }}</td><td>{{ asset.serial_number || '—' }}</td>
+          <td>{{ asset.purchase_date || '—' }}</td><td>{{ formatCost(asset.purchase_cost) }}</td>
+          <td><span class="lifecycle-status">{{ lifecycleLabel(asset.status) }}</span></td>
+          <td><span [class.active-status]="asset.is_active" [class.inactive-status]="!asset.is_active">{{ asset.is_active ? 'Active' : 'Inactive' }}</span></td>
+          <td>
+            @if (asset.is_active) {
+              <button class="action-button" title="Edit asset" aria-label="Edit asset" (click)="openEditDialog(asset)"><i class="pi pi-pencil"></i></button>
+              <button class="action-button" title="Deactivate asset" aria-label="Deactivate asset" (click)="deactivateAsset(asset)"><i class="pi pi-trash"></i></button>
+            } @else {
+              <button class="action-button" title="Restore asset" aria-label="Restore asset" (click)="restoreAsset(asset)"><i class="pi pi-refresh"></i></button>
+            }
+          </td>
+        </tr>
+      </ng-template>
+      <ng-template #emptymessage><tr><td colspan="11" class="empty-message">No assets found.</td></tr></ng-template>
+    </p-table>
+  </div>
+
+  <app-asset-form
+    [visible]="showDialog()"
+    (visibleChange)="showDialog.set($event)"
+    [asset]="selectedAsset()"
+    [categories]="activeCategories()"
+    [validationErrors]="formErrors()"
+    (fieldEdited)="clearFieldError($event)"
+    (save)="saveAsset($event)"
+  />
+</div>

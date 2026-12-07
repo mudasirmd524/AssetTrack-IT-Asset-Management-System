@@ -1,0 +1,108 @@
+<div class="allocation-page">
+  <p-toast />
+
+  <div class="page-header">
+    <div>
+      <h2>Asset Allocations</h2>
+      <p>Track assigned assets and return history</p>
+    </div>
+    <button class="add-button" (click)="assignAsset()">
+      <i class="pi pi-plus"></i> Assign Asset
+    </button>
+  </div>
+
+  <div class="table-container">
+    <div class="table-toolbar">
+      <div class="search-control">
+        <i class="pi pi-search" aria-hidden="true"></i>
+        <input
+          type="search"
+          [value]="searchTerm"
+          (input)="onSearchChange($event)"
+          placeholder="Search asset tag, asset, or employee..."
+          aria-label="Search asset allocations"
+        />
+      </div>
+      <div class="filter-controls">
+        <div class="filter-control">
+          <label for="allocationEmployeeFilter">Employee</label>
+          <select id="allocationEmployeeFilter" [value]="employeeFilter ?? ''" (change)="onEmployeeChange($event)" [disabled]="employeesLoading()">
+            <option value="">All employees</option>
+            @for (employee of employees(); track employee.id) {
+              <option [value]="employee.id">{{ employeeLabel(employee) }}</option>
+            }
+          </select>
+        </div>
+        <div class="filter-control">
+          <label for="allocationStatusFilter">Status</label>
+          <select id="allocationStatusFilter" [value]="statusFilter" (change)="onStatusChange($event)">
+            <option value="">All</option>
+            <option value="allocated">Allocated</option>
+            <option value="returned">Returned</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <p-table
+      [value]="allocations()"
+      [loading]="loading()"
+      [paginator]="true"
+      [rows]="10"
+      [rowsPerPageOptions]="[10, 25, 50]"
+      [tableStyle]="{ 'min-width': '76rem' }"
+      stripedRows
+    >
+      <ng-template #header>
+        <tr>
+          <th>Asset Tag</th><th>Asset Name</th><th>Employee ID</th><th>Employee Name</th>
+          <th>Assigned Date</th><th>Expected Return Date</th><th>Returned Date</th><th>Status</th><th>Actions</th>
+        </tr>
+      </ng-template>
+      <ng-template #body let-allocation>
+        <tr>
+          <td class="asset-tag">{{ allocation.asset_tag }}</td>
+          <td>{{ allocation.asset_name }}</td>
+          <td>{{ allocation.employee_id }}</td>
+          <td>{{ allocation.employee_name }}</td>
+          <td>{{ allocation.assigned_date }}</td>
+          <td>{{ allocation.expected_return_date || '—' }}</td>
+          <td>{{ allocation.returned_date || '—' }}</td>
+          <td><span [class.allocated-status]="allocation.status === 'allocated'" [class.returned-status]="allocation.status === 'returned'">{{ allocation.status === 'allocated' ? 'Allocated' : 'Returned' }}</span></td>
+          <td>
+            <button class="action-button return-button" title="Return asset" aria-label="Return asset" [disabled]="allocation.status !== 'allocated'" (click)="returnAllocation(allocation)">
+              <i class="pi pi-replay"></i><span>Return</span>
+            </button>
+            <button class="action-button history-button" title="View asset allocation history" [attr.aria-label]="'View allocation history for ' + allocation.asset_tag" (click)="openAssetHistory(allocation)">
+              <i class="pi pi-history"></i><span>History</span>
+            </button>
+          </td>
+        </tr>
+      </ng-template>
+      <ng-template #emptymessage><tr><td colspan="9" class="empty-message">No allocations found.</td></tr></ng-template>
+    </p-table>
+  </div>
+
+  <app-assignment-form
+    [visible]="assignmentDialogVisible()"
+    (visibleChange)="assignmentDialogVisible.set($event)"
+    (saved)="onAllocationCreated()"
+    (requestFailed)="onDialogFailure($event)"
+  />
+
+  <app-return-form
+    [visible]="returnDialogVisible()"
+    [allocationId]="selectedAllocation()?.id ?? null"
+    (visibleChange)="returnDialogVisible.set($event)"
+    (saved)="onAllocationReturned()"
+    (requestFailed)="onDialogFailure($event)"
+  />
+
+  <app-allocation-history-dialog
+    [visible]="historyDialogVisible()"
+    [assetId]="selectedAllocation()?.asset ?? null"
+    [assetTag]="selectedAllocation()?.asset_tag ?? ''"
+    [assetName]="selectedAllocation()?.asset_name ?? ''"
+    (visibleChange)="historyDialogVisible.set($event)"
+  />
+</div>

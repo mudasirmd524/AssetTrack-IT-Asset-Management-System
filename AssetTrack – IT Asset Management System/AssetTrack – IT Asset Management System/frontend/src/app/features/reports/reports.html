@@ -1,0 +1,223 @@
+<section class="reports-page" aria-labelledby="reports-title">
+  <p-toast />
+
+  <header class="page-header">
+    <div>
+      <p class="eyebrow">INSIGHTS &amp; EXPORTS</p>
+      <h1 id="reports-title">Reports</h1>
+      <p>Filter inventory, allocation history, and maintenance records.</p>
+    </div>
+  </header>
+
+  <div class="report-tabs" role="group" aria-label="Report type">
+    <p-selectbutton
+      [options]="reportOptions"
+      [ngModel]="activeReport()"
+      optionLabel="label"
+      optionValue="value"
+      (ngModelChange)="onReportChange($event)"
+      aria-label="Select report"
+    />
+  </div>
+
+  <section class="filter-panel" aria-label="Report filters">
+    <div class="panel-heading">
+      <div>
+        <h2>{{ reportTitle() }} Report</h2>
+        <p>Choose filters, then generate a matching report.</p>
+      </div>
+    </div>
+
+    <div class="filters-grid">
+      @if (activeReport() === 'asset-inventory') {
+        <div class="filter-field">
+          <label for="inventoryCategory">Category</label>
+          <p-select inputId="inventoryCategory" [options]="categoryOptions()" optionLabel="label" optionValue="value"
+            [(ngModel)]="inventoryFilters.category" [showClear]="true" placeholder="All categories" />
+        </div>
+        <div class="filter-field">
+          <label for="inventoryBrand">Brand</label>
+          <input pInputText id="inventoryBrand" [(ngModel)]="inventoryFilters.brand" placeholder="Any brand" />
+        </div>
+        <div class="filter-field">
+          <label for="inventoryStatus">Lifecycle Status</label>
+          <p-select inputId="inventoryStatus" [options]="lifecycleStatusOptions" optionLabel="label" optionValue="value"
+            [(ngModel)]="inventoryFilters.status" />
+        </div>
+        <div class="filter-field">
+          <label for="purchaseFrom">Purchase Date From</label>
+          <p-datepicker inputId="purchaseFrom" [(ngModel)]="inventoryFilters.purchase_date_from" dateFormat="yy-mm-dd"
+            [showIcon]="true" [showButtonBar]="true" appendTo="body" />
+        </div>
+        <div class="filter-field">
+          <label for="purchaseTo">Purchase Date To</label>
+          <p-datepicker inputId="purchaseTo" [(ngModel)]="inventoryFilters.purchase_date_to" dateFormat="yy-mm-dd"
+            [showIcon]="true" [showButtonBar]="true" appendTo="body" />
+        </div>
+        <div class="filter-field">
+          <label for="inventoryVendor">Vendor</label>
+          <input pInputText id="inventoryVendor" [(ngModel)]="inventoryFilters.vendor" placeholder="Any vendor" />
+        </div>
+      } @else if (activeReport() === 'allocation') {
+        <div class="filter-field">
+          <label for="allocationEmployee">Employee</label>
+          <p-select inputId="allocationEmployee" [options]="employeeOptions()" optionLabel="label" optionValue="value"
+            [(ngModel)]="allocationFilters.employee_id" [filter]="true" [showClear]="true" placeholder="All employees" />
+        </div>
+        <div class="filter-field">
+          <label for="allocationDepartment">Department</label>
+          <p-select inputId="allocationDepartment" [options]="departmentOptions()" optionLabel="label" optionValue="value"
+            [(ngModel)]="allocationFilters.department_id" [filter]="true" [showClear]="true" placeholder="All departments" />
+        </div>
+        <div class="filter-field">
+          <label for="allocationAsset">Asset</label>
+          <p-select inputId="allocationAsset" [options]="assetOptions()" optionLabel="label" optionValue="value"
+            [(ngModel)]="allocationFilters.asset_id" [filter]="true" [showClear]="true" placeholder="All assets" />
+        </div>
+        <div class="filter-field">
+          <label for="allocationStatus">Allocation Status</label>
+          <p-select inputId="allocationStatus" [options]="allocationStatusOptions" optionLabel="label" optionValue="value"
+            [(ngModel)]="allocationFilters.status" />
+        </div>
+        <div class="filter-field">
+          <label for="assignedFrom">Assigned Date From</label>
+          <p-datepicker inputId="assignedFrom" [(ngModel)]="allocationFilters.assigned_date_from" dateFormat="yy-mm-dd"
+            [showIcon]="true" [showButtonBar]="true" appendTo="body" />
+        </div>
+        <div class="filter-field">
+          <label for="assignedTo">Assigned Date To</label>
+          <p-datepicker inputId="assignedTo" [(ngModel)]="allocationFilters.assigned_date_to" dateFormat="yy-mm-dd"
+            [showIcon]="true" [showButtonBar]="true" appendTo="body" />
+        </div>
+        <div class="filter-field">
+          <label for="expectedReturn">Expected Return Date</label>
+          <p-datepicker inputId="expectedReturn" [(ngModel)]="allocationFilters.expected_return_date" dateFormat="yy-mm-dd"
+            [showIcon]="true" [showButtonBar]="true" appendTo="body" />
+        </div>
+        <div class="filter-field">
+          <label for="returnedFrom">Actual Return Date From</label>
+          <p-datepicker inputId="returnedFrom" [(ngModel)]="allocationFilters.returned_date_from" dateFormat="yy-mm-dd"
+            [showIcon]="true" [showButtonBar]="true" appendTo="body" />
+        </div>
+        <div class="filter-field">
+          <label for="returnedTo">Actual Return Date To</label>
+          <p-datepicker inputId="returnedTo" [(ngModel)]="allocationFilters.returned_date_to" dateFormat="yy-mm-dd"
+            [showIcon]="true" [showButtonBar]="true" appendTo="body" />
+        </div>
+      } @else {
+        <div class="filter-field">
+          <label for="maintenanceAsset">Asset</label>
+          <p-select inputId="maintenanceAsset" [options]="assetOptions()" optionLabel="label" optionValue="value"
+            [(ngModel)]="maintenanceFilters.asset_id" [filter]="true" [showClear]="true" placeholder="All assets" />
+        </div>
+        <div class="filter-field">
+          <label for="maintenanceStatus">Maintenance Status</label>
+          <p-select inputId="maintenanceStatus" [options]="maintenanceStatusOptions" optionLabel="label" optionValue="value"
+            [(ngModel)]="maintenanceFilters.status" />
+        </div>
+        <div class="filter-field">
+          <label for="maintenanceVendor">Vendor</label>
+          <input pInputText id="maintenanceVendor" [(ngModel)]="maintenanceFilters.vendor" placeholder="Any vendor" />
+        </div>
+        <div class="filter-field">
+          <label for="reportedFrom">Reported Date From</label>
+          <p-datepicker inputId="reportedFrom" [(ngModel)]="maintenanceFilters.reported_date_from" dateFormat="yy-mm-dd"
+            [showIcon]="true" [showButtonBar]="true" appendTo="body" />
+        </div>
+        <div class="filter-field">
+          <label for="reportedTo">Reported Date To</label>
+          <p-datepicker inputId="reportedTo" [(ngModel)]="maintenanceFilters.reported_date_to" dateFormat="yy-mm-dd"
+            [showIcon]="true" [showButtonBar]="true" appendTo="body" />
+        </div>
+        <div class="filter-field">
+          <label for="completedFrom">Completed Date From</label>
+          <p-datepicker inputId="completedFrom" [(ngModel)]="maintenanceFilters.completed_date_from" dateFormat="yy-mm-dd"
+            [showIcon]="true" [showButtonBar]="true" appendTo="body" />
+        </div>
+        <div class="filter-field">
+          <label for="completedTo">Completed Date To</label>
+          <p-datepicker inputId="completedTo" [(ngModel)]="maintenanceFilters.completed_date_to" dateFormat="yy-mm-dd"
+            [showIcon]="true" [showButtonBar]="true" appendTo="body" />
+        </div>
+        <div class="filter-field">
+          <label for="costFrom">Cost From</label>
+          <p-inputnumber inputId="costFrom" [(ngModel)]="maintenanceFilters.cost_from" mode="decimal" />
+        </div>
+        <div class="filter-field">
+          <label for="costTo">Cost To</label>
+          <p-inputnumber inputId="costTo" [(ngModel)]="maintenanceFilters.cost_to" mode="decimal" />
+        </div>
+      }
+    </div>
+
+    <div class="filter-actions">
+      <div class="search-control">
+        <i class="pi pi-search" aria-hidden="true"></i>
+        <input pInputText type="search" [ngModel]="searchTerm" (ngModelChange)="onSearchChange($event)"
+          [placeholder]="'Search ' + reportTitle().toLowerCase() + '...'" aria-label="Search report records" />
+      </div>
+      <div class="action-buttons">
+        <p-button label="Clear Filters" icon="pi pi-filter-slash" severity="secondary" [outlined]="true"
+          (onClick)="clearFilters()" />
+        <p-button label="Generate Report" icon="pi pi-search" (onClick)="onGenerateReport()" />
+      </div>
+    </div>
+
+    @if (loadError()) {
+      <div class="error-state" role="alert">
+        <p-message severity="error">{{ loadError() }}</p-message>
+        <p-button label="Retry" icon="pi pi-refresh" [outlined]="true" (onClick)="retryReport()" />
+      </div>
+    }
+  </section>
+
+  <section class="results-panel" aria-label="Report results">
+    <div class="results-heading">
+      <div>
+        <h2>{{ reportTitle() }} Results</h2>
+        <p>{{ reportResponse()?.count ?? 0 }} matching records</p>
+      </div>
+      <p-button label="Export Excel" icon="pi pi-file-excel" severity="success"
+        [loading]="exportLoading()" [disabled]="exportLoading()" (onClick)="exportExcel()" />
+    </div>
+
+    <div class="table-container">
+      <p-table [value]="reportResponse()?.results ?? []" [loading]="loading()" [tableStyle]="{ 'min-width': '68rem' }" stripedRows>
+        <ng-template #header>
+          <tr>
+            @for (column of columns(); track column.field) { <th scope="col">{{ column.header }}</th> }
+          </tr>
+        </ng-template>
+        <ng-template #body let-row>
+          <tr>
+            @for (column of columns(); track column.field) {
+              <td [class.notes-cell]="column.field === 'notes' || column.field === 'description'">
+                @if (isStatusField(column.field)) {
+                  <p-tag [value]="statusLabel(row)" [severity]="statusSeverity(row)" />
+                } @else {
+                  {{ formatCell(row, column.field) }}
+                }
+              </td>
+            }
+          </tr>
+        </ng-template>
+        <ng-template #emptymessage>
+          <tr><td [attr.colspan]="columns().length" class="empty-message">
+            @if (!loading()) { {{ emptyMessage() }} }
+          </td></tr>
+        </ng-template>
+      </p-table>
+    </div>
+
+    <footer class="pagination-bar" aria-label="Report pagination">
+      <span>Showing {{ rangeStart() }}-{{ rangeEnd() }} of {{ reportResponse()?.count ?? 0 }} records</span>
+      <div class="page-controls">
+        <p-button label="Previous" icon="pi pi-angle-left" [text]="true"
+          [disabled]="!reportResponse()?.previous || loading()" (onClick)="previousPage()" />
+        <span class="page-number">Page {{ currentPage() }}</span>
+        <p-button label="Next" icon="pi pi-angle-right" iconPos="right" [text]="true"
+          [disabled]="!reportResponse()?.next || loading()" (onClick)="nextPage()" />
+      </div>
+    </footer>
+  </section>
+</section>

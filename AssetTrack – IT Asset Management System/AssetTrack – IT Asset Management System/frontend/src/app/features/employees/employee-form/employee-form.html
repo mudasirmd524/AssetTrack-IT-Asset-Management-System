@@ -1,0 +1,190 @@
+<p-dialog
+  [(visible)]="visible"
+  [modal]="true"
+  [header]="employee ? 'Edit Employee' : 'Add Employee'"
+  [style]="{ width: '620px' }"
+  (onHide)="closeDialog()"
+>
+  <div class="form-container">
+    <div class="form-grid">
+      <div class="form-field">
+        <label for="employeeId">Employee ID</label>
+        <input
+          pInputText
+          id="employeeId"
+          [(ngModel)]="employeeId"
+          (ngModelChange)="onFieldEdited('employee_id')"
+          autocomplete="off"
+          required
+        />
+        @if (validationErrors.employee_id || requiredErrors.employee_id) {
+          <p-message severity="error" size="small" variant="simple">
+            {{ validationErrors.employee_id || requiredErrors.employee_id }}
+          </p-message>
+        }
+      </div>
+
+      <div class="form-field">
+        <label for="employeeEmail">Email</label>
+        <input
+          pInputText
+          id="employeeEmail"
+          type="email"
+          [(ngModel)]="email"
+          (ngModelChange)="onFieldEdited('email')"
+          autocomplete="email"
+          required
+        />
+        @if (validationErrors.email || requiredErrors.email) {
+          <p-message severity="error" size="small" variant="simple">
+            {{ validationErrors.email || requiredErrors.email }}
+          </p-message>
+        }
+      </div>
+
+      <div class="form-field">
+        <label for="employeeFirstName">First Name</label>
+        <input
+          pInputText
+          id="employeeFirstName"
+          [(ngModel)]="firstName"
+          (ngModelChange)="onFieldEdited('first_name')"
+          autocomplete="given-name"
+          required
+        />
+        @if (validationErrors.first_name || requiredErrors.first_name) {
+          <p-message severity="error" size="small" variant="simple">
+            {{ validationErrors.first_name || requiredErrors.first_name }}
+          </p-message>
+        }
+      </div>
+
+      <div class="form-field">
+        <label for="employeeLastName">Last Name</label>
+        <input
+          pInputText
+          id="employeeLastName"
+          [(ngModel)]="lastName"
+          (ngModelChange)="onFieldEdited('last_name')"
+          autocomplete="family-name"
+          required
+        />
+        @if (validationErrors.last_name || requiredErrors.last_name) {
+          <p-message severity="error" size="small" variant="simple">
+            {{ validationErrors.last_name || requiredErrors.last_name }}
+          </p-message>
+        }
+      </div>
+
+      <div class="form-field">
+        <label for="employeePhone">Phone</label>
+        <input
+          pInputText
+          id="employeePhone"
+          type="tel"
+          [(ngModel)]="phone"
+          (ngModelChange)="onFieldEdited('phone')"
+          autocomplete="tel"
+        />
+        @if (validationErrors.phone) {
+          <p-message severity="error" size="small" variant="simple">
+            {{ validationErrors.phone }}
+          </p-message>
+        }
+      </div>
+
+      <div class="form-field">
+        <label for="employeeJoiningDate">Joining Date</label>
+        <input
+          pInputText
+          id="employeeJoiningDate"
+          type="date"
+          [(ngModel)]="joiningDate"
+          (ngModelChange)="onFieldEdited('joining_date')"
+          required
+        />
+        @if (validationErrors.joining_date || requiredErrors.joining_date) {
+          <p-message severity="error" size="small" variant="simple">
+            {{ validationErrors.joining_date || requiredErrors.joining_date }}
+          </p-message>
+        }
+      </div>
+
+      <div class="form-field">
+        <label for="employeeDepartment">Department</label>
+        <p-select
+          inputId="employeeDepartment"
+          [options]="departments"
+          optionLabel="name"
+          optionValue="id"
+          [(ngModel)]="departmentId"
+          (ngModelChange)="onDepartmentChange($event)"
+          placeholder="Select a department"
+          [filter]="true"
+          filterPlaceholder="Find a department"
+          [showClear]="true"
+          required
+        />
+        @if (validationErrors.department || requiredErrors.department) {
+          <p-message severity="error" size="small" variant="simple">
+            {{ validationErrors.department || requiredErrors.department }}
+          </p-message>
+        }
+      </div>
+
+      <div class="form-field">
+        <label for="employeeDesignation">Designation</label>
+        <p-select
+          inputId="employeeDesignation"
+          [options]="designations"
+          optionLabel="name"
+          optionValue="id"
+          [(ngModel)]="designationId"
+          (ngModelChange)="onFieldEdited('designation')"
+          placeholder="Select a designation"
+          [filter]="true"
+          filterPlaceholder="Find a designation"
+          [showClear]="true"
+          [disabled]="!departmentId || designations.length === 0"
+          required
+        />
+        @if (validationErrors.designation || requiredErrors.designation) {
+          <p-message severity="error" size="small" variant="simple">
+            {{ validationErrors.designation || requiredErrors.designation }}
+          </p-message>
+        }
+      </div>
+
+      <div class="form-field">
+        <label for="employeeStatus">Status</label>
+        <p-select
+          inputId="employeeStatus"
+          [options]="statusOptions"
+          optionLabel="label"
+          optionValue="value"
+          [(ngModel)]="isActive"
+          (ngModelChange)="onFieldEdited('is_active')"
+        />
+        @if (validationErrors.is_active) {
+          <p-message severity="error" size="small" variant="simple">
+            {{ validationErrors.is_active }}
+          </p-message>
+        }
+      </div>
+    </div>
+  </div>
+
+  <ng-template #footer>
+    <p-button
+      label="Cancel"
+      severity="secondary"
+      [outlined]="true"
+      (onClick)="closeDialog()"
+    />
+    <p-button
+      label="Save Employee"
+      icon="pi pi-check"
+      (onClick)="saveEmployee()"
+    />
+  </ng-template>
+</p-dialog>
